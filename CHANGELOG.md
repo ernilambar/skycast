@@ -7,7 +7,7 @@
 - Added: cloud cover and time-of-day
 
 ## 1.0.3 - 2026-08-02
-- Removed: bordered card layout, fixes emoji misalignment
+- Changed: removed bordered card layout to fix emoji misalignment
 
 ## 1.0.2 - 2026-08-01
 - Changed: replace rate-limited IP location service

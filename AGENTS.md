@@ -31,6 +31,17 @@ gofmt -l .                  # check formatting (must return no output)
 - **Testing**: HTTP clients are mocked via a `stubTransport` that records every request — tests never make real network calls and can assert on the outgoing URL, host and query params. Use the `withMockResponse()`, `withMockError()` and `withMockResponsesByHost()` helpers. `main` uses package-level function seams (`geocodeCity`, `locateByIP`, `fetchWeather`, `newSpinner`) that tests override. Render functions take an `io.Writer`; the spinner accepts a custom output and interval.
 - **No external test dependencies**: Tests use only the standard library (`testing`, `net/http`).
 
+## Changelog
+
+`CHANGELOG.md` is managed with [`flatlog`](https://github.com/ernilambar/flatlog) — never hand-edit its structure.
+
+```bash
+npx @nilambar/flatlog bullet "Added: summary of the user-visible change"
+npx @nilambar/flatlog validate
+```
+
+Validation must pass with no errors before a task is complete. Rules: title `# Changelog`, newest-first SemVer headers (`## X.Y.Z - YYYY-MM-DD`), an optional topmost `## X.X.X - YYYY-MM-DD` unreleased block, and flat bullets starting with `Added:`, `Changed:` or `Fixed:` in that order.
+
 ## Quality Gate
 
 Before declaring a task complete, run and verify all pass (exit code 0):
