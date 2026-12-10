@@ -20,12 +20,12 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4.4.0
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
@@ -43,7 +43,7 @@ jobs:
               -o "dist/skycast-darwin-$arch" .
           done
 
-      - uses: actions/setup-node@v4.4.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "20"
 
@@ -69,7 +69,7 @@ jobs:
           fi
 
       - name: Attach binaries to GitHub Release
-        uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: dist/*
           body_path: ${{ runner.temp }}/release-notes.md
