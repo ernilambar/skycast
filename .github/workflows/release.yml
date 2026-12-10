@@ -5,81 +5,71 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
+
+# Never cancel a release that is already publishing.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - goos: darwin
-            goarch: arm64
-            suffix: darwin-arm64
-          - goos: darwin
-            goarch: amd64
-            suffix: darwin-amd64
+    timeout-minutes: 15
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
+          cache: true
 
-      - name: Build
+      - name: Build darwin binaries
         env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          CGO_ENABLED: 0
+          GOOS: darwin
+          CGO_ENABLED: "0"
         run: |
           mkdir -p dist
           version="${GITHUB_REF_NAME#v}"
-          go build -ldflags "-s -w -X main.version=${version}" -o dist/skycast-${{ matrix.suffix }} .
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: skycast-${{ matrix.suffix }}
-          path: dist/*
-
-  release:
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-
-      - uses: actions/checkout@v4.4.0
+          for arch in arm64 amd64; do
+            GOARCH="$arch" go build -trimpath \
+              -ldflags "-s -w -X main.version=${version}" \
+              -o "dist/skycast-darwin-$arch" .
+          done
 
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: "20"
 
+      # GH_TOKEN stays out of this step: npx downloads and runs npm code.
       - name: Build release body
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           notes="$(npx --yes @nilambar/flatlog@2.1.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
+          printf '%s\n' "$notes" > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Append full changelog link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           # The current tag has no release yet, so releases/latest is the previous
           # tag. It skips prereleases and drafts and is wrong for backports.
           previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
-          {
-            printf '%s\n' "$notes"
-            if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
-              printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
-                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME"
-            fi
-          } > "$RUNNER_TEMP/release-notes.md"
+          if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
+            printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME" \
+              >> "$RUNNER_TEMP/release-notes.md"
+          fi
 
       - name: Attach binaries to GitHub Release
-        uses: softprops/action-gh-release@v2.5.0
+        uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
         with:
           files: dist/*
           body_path: ${{ runner.temp }}/release-notes.md

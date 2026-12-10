@@ -3,20 +3,63 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - .gitignore
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - .gitignore
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
+          cache: true
 
-      - run: go build ./...
-      - run: go test ./...
+      - name: Check formatting (gofmt)
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        run: go test -race -cover ./...
+
+      # Compile-check the released targets on Linux; no macOS runner needed
+      # until the tool gains OS-specific behaviour that must be exercised.
+      - name: Cross-compile darwin (build only)
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          for arch in arm64 amd64; do
+            GOOS=darwin GOARCH="$arch" go build -o "$RUNNER_TEMP/skycast-darwin-$arch" .
+          done

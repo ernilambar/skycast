@@ -1,4 +1,4 @@
-# Skycast Changelog
+# Changelog
 
 ## 1.0.5 - 2026-08-28
 - Added: current precipitation measurement in weather output
