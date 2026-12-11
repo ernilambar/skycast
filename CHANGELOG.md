@@ -1,19 +1,19 @@
 # Changelog
 
 ## 1.0.5 - 2026-08-28
-- Added: current precipitation measurement in weather output
+- Added: Current precipitation measurement in weather output
 
 ## 1.0.4 - 2026-08-03
-- Added: cloud cover and time-of-day
+- Added: Cloud cover and time-of-day
 
 ## 1.0.3 - 2026-08-02
-- Changed: removed bordered card layout to fix emoji misalignment
+- Changed: Removed bordered card layout to fix emoji misalignment
 
 ## 1.0.2 - 2026-08-01
-- Changed: replace rate-limited IP location service
+- Changed: Replace rate-limited IP location service
 
 ## 1.0.1 - 2026-08-01
-- Changed: fix weather fetching
+- Changed: Fix weather fetching
 
 ## 1.0.0 - 2026-08-01
 - Initial release

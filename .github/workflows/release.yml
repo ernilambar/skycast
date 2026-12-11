@@ -45,13 +45,14 @@ jobs:
 
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "20"
+          # flatlog 3 requires Node.js >= 22.
+          node-version: "22"
 
       # GH_TOKEN stays out of this step: npx downloads and runs npm code.
       - name: Build release body
         run: |
           version="${GITHUB_REF_NAME#v}"
-          notes="$(npx --yes @nilambar/flatlog@2.1.0 get-release-notes "$version")"
+          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
           printf '%s\n' "$notes" > "$RUNNER_TEMP/release-notes.md"
 

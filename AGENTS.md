@@ -40,7 +40,7 @@ npx @nilambar/flatlog bullet "Added: summary of the user-visible change"
 npx @nilambar/flatlog validate
 ```
 
-Validation must pass with no errors before a task is complete. Rules: title `# Changelog`, newest-first SemVer headers (`## X.Y.Z - YYYY-MM-DD`), an optional topmost `## X.X.X - YYYY-MM-DD` unreleased block, and flat bullets starting with `Added:`, `Changed:` or `Fixed:` in that order.
+Validation must pass with no errors before a task is complete. Rules: title `# Changelog`, newest-first SemVer headers (`## X.Y.Z - YYYY-MM-DD`), an optional topmost `## X.X.X - YYYY-MM-DD` unreleased block, and flat bullets starting with `Added:`, `Changed:` or `Fixed:` in that order. Bullet text after the prefix must start with a capital letter.
 
 ## Quality Gate
 
