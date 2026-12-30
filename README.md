@@ -7,6 +7,8 @@ A terminal weather app.
 [![macOS Apple Silicon and Intel](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-007ec6?style=flat&logo=apple)](#install)
 [![License](https://img.shields.io/github/license/ernilambar/skycast?style=flat&label=License&color=007ec6)](LICENSE)
 
+[Install](#install) · [Usage](#usage) · [Examples](#examples)
+
 ## Install
 
 ### Homebrew (recommended)
