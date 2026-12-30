@@ -37,7 +37,7 @@ sudo mv skycast /usr/local/bin/
 
 ### From source
 
-Requires Go 1.22+.
+Requires Go 1.26+.
 
 ```bash
 git clone https://github.com/ernilambar/skycast.git
@@ -49,7 +49,7 @@ sudo mv skycast /usr/local/bin/
 ## Usage
 
 ```bash
-skycast [city] [options]
+skycast [city] [flags]
 ```
 
 | Option | Description |
@@ -58,6 +58,8 @@ skycast [city] [options]
 | `-f, --forecast` | Show 5-day forecast |
 | `-u, --units <type>` | Temperature units: `metric` (C) or `imperial` (F). Default: `metric` |
 | `-p, --plain` | Output simple plain text without colors or icons |
+| `-h, --help` | Show help for skycast |
+| `-v, --version` | Print version information |
 
 ### Examples
 

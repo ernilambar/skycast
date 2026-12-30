@@ -10,7 +10,7 @@ cd skycast
 go build ./...
 ```
 
-Requires Go 1.22+.
+Requires Go 1.26+.
 
 ## Commands
 
