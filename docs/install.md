@@ -24,6 +24,10 @@ chmod +x skycast
 sudo mv skycast /usr/local/bin/
 ```
 
+The binaries are ad-hoc signed, not notarized by Apple. If macOS blocks a binary
+downloaded through a browser, clear the quarantine flag as shown above, or allow
+it once under System Settings → Privacy & Security.
+
 ## From source
 
 Requires Go 1.26+.
