@@ -7,12 +7,23 @@ Terminal weather CLI written in Go using pflag. Fetches weather data from Open-M
 ```bash
 git clone https://github.com/ernilambar/skycast.git
 cd skycast
-go build ./...
+scripts/dev.sh build
 ```
 
 Requires Go 1.26+.
 
 ## Commands
+
+`scripts/dev.sh` wraps the common local tasks (run with no arguments to list them):
+
+```bash
+scripts/dev.sh build        # build ./skycast with a git-derived version
+scripts/dev.sh run [args]   # run locally (e.g., `scripts/dev.sh run Tokyo --forecast`)
+scripts/dev.sh check        # gofmt, go vet, go build, go test -race -cover
+scripts/dev.sh install      # go install to $(go env GOPATH)/bin
+```
+
+Underlying commands, for reference:
 
 ```bash
 go build ./...              # compile all packages
@@ -44,7 +55,7 @@ Validation must pass with no errors before a task is complete. Rules: title `# C
 
 ## Quality Gate
 
-Before declaring a task complete, run and verify all pass (exit code 0):
+Before declaring a task complete, run `scripts/dev.sh check` or verify all of these pass individually (exit code 0):
 
 ```bash
 go build ./...

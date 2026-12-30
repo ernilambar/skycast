@@ -9,26 +9,25 @@ Requires Go 1.26+. The toolchain pinned in `go.mod` (1.26.1) is downloaded autom
 ```bash
 git clone https://github.com/ernilambar/skycast.git
 cd skycast
-go build ./...
+scripts/dev.sh build
 ```
 
 ## Running locally
 
 ```bash
-go run . Tokyo --forecast
-go run . "New York" --units imperial --plain
-go run .
+scripts/dev.sh run Tokyo --forecast
+scripts/dev.sh run "New York" --units imperial --plain
+scripts/dev.sh run
 ```
+
+Run `scripts/dev.sh` with no arguments to list all commands. `scripts/dev.sh build` writes the `./skycast` binary in the repo root.
 
 ## Before opening a pull request
 
 All of these must pass:
 
 ```bash
-gofmt -l .                  # must print nothing
-go vet ./...
-go build ./...
-go test -race -cover ./...
+scripts/dev.sh check        # gofmt, go vet, go build, go test -race -cover
 ```
 
 CI runs the same checks plus a darwin cross-compile. Keep changes focused — one concern per PR.
