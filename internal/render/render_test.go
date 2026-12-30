@@ -2,6 +2,8 @@ package render
 
 import (
 	"bytes"
+	"errors"
+	"io"
 	"strings"
 	"testing"
 
@@ -389,5 +391,26 @@ func TestForecastCardOutput(t *testing.T) {
 
 	if !strings.Contains(out, "\x1b[") {
 		t.Errorf("card output should contain ANSI codes: %q", out)
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+func TestStripColor(t *testing.T) {
+	var buf bytes.Buffer
+	input := Red("hot") + " " + BoldCyan("❄️ cold")
+
+	n, err := StripColor(&buf).Write([]byte(input))
+	if err != nil || n != len(input) {
+		t.Errorf("Write() = (%d, %v), want (%d, nil)", n, err, len(input))
+	}
+	if got, want := buf.String(), "hot ❄️ cold"; got != want {
+		t.Errorf("output = %q, want %q", got, want)
+	}
+
+	if _, err := StripColor(failingWriter{}).Write([]byte(input)); !errors.Is(err, io.ErrClosedPipe) {
+		t.Errorf("Write() error = %v, want %v", err, io.ErrClosedPipe)
 	}
 }

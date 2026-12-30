@@ -4,6 +4,7 @@
 - Changed: Replaced Cobra with pflag for CLI parsing
 - Fixed: Requests hanging forever on stalled connections
 - Fixed: Crash when forecast data is incomplete
+- Fixed: Color codes and spinner output appearing in redirected or plain output
 
 ## 1.0.5 - 2026-08-28
 - Added: Current precipitation measurement in weather output

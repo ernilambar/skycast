@@ -1,5 +1,29 @@
 package render
 
+import (
+	"io"
+	"regexp"
+)
+
+var colorCode = regexp.MustCompile("\x1b\\[[0-9;]*m")
+
+type colorStripper struct {
+	w io.Writer
+}
+
+// StripColor returns a writer that removes color codes before writing to w.
+// Each code must arrive within a single Write call.
+func StripColor(w io.Writer) io.Writer {
+	return colorStripper{w}
+}
+
+func (c colorStripper) Write(p []byte) (int, error) {
+	if _, err := c.w.Write(colorCode.ReplaceAll(p, nil)); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
 func ansi(code, s string) string {
 	return "\x1b[" + code + "m" + s + "\x1b[0m"
 }

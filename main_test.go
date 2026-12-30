@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"errors"
+	"io"
 	"strings"
 	"testing"
 	"time"
@@ -312,5 +313,61 @@ func sampleCurrentWeather() weather.CurrentWeather {
 		Time:        "2026-08-01T14:30",
 		Sunrise:     "2026-08-01T05:45",
 		Sunset:      "2026-08-01T19:10",
+	}
+}
+
+func TestExecuteEscapeCodes(t *testing.T) {
+	tests := []struct {
+		name        string
+		args        []string
+		terminal    bool
+		noColor     string
+		wantColor   bool
+		wantSpinner bool
+	}{
+		{"terminal", nil, true, "", true, true},
+		{"terminal with NO_COLOR", nil, true, "1", false, true},
+		{"terminal with --plain", []string{"--plain"}, true, "", false, false},
+		{"redirected", nil, false, "", false, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			spinnerOut := stubSpinner(t)
+			preserveWeatherSeams(t)
+			t.Setenv("NO_COLOR", tt.noColor)
+
+			original := isTerminal
+			t.Cleanup(func() { isTerminal = original })
+			isTerminal = func(io.Writer) bool { return tt.terminal }
+
+			geocodeCity = func(city string) (weather.Location, error) {
+				if city == "Nowhereville" {
+					return weather.Location{}, weather.ErrCityNotFound
+				}
+				return weather.Location{City: city}, nil
+			}
+			fetchWeather = func(float64, float64, string, bool) (weather.Weather, error) {
+				return weather.Weather{Current: sampleCurrentWeather()}, nil
+			}
+
+			var out, errOut bytes.Buffer
+			if err := execute(append(tt.args, "Tokyo"), &out, &errOut, "test"); err != nil {
+				t.Fatalf("execute() error = %v", err)
+			}
+			if err := execute(append(tt.args, "Nowhereville"), &out, &errOut, "test"); err == nil {
+				t.Fatal("execute() error = nil, want city not found")
+			}
+
+			if got := strings.Contains(out.String(), "\x1b"); got != tt.wantColor {
+				t.Errorf("stdout has escape codes = %v, want %v", got, tt.wantColor)
+			}
+			if got := strings.Contains(errOut.String(), "\x1b"); got != tt.wantColor {
+				t.Errorf("stderr has escape codes = %v, want %v", got, tt.wantColor)
+			}
+			if got := spinnerOut.Len() > 0; got != tt.wantSpinner {
+				t.Errorf("spinner shown = %v, want %v", got, tt.wantSpinner)
+			}
+		})
 	}
 }

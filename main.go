@@ -15,13 +15,15 @@ import (
 // version is set at build time via -ldflags "-X main.version=...".
 var version = "dev"
 
-// Package-level seams so tests can substitute the network calls and spinner.
+// Package-level seams so tests can substitute the network calls, spinner and
+// terminal detection.
 // This mirrors the httpClient override pattern used in internal/weather.
 var (
 	geocodeCity  = weather.GeocodeCity
 	locateByIP   = weather.LocateByIP
 	fetchWeather = weather.FetchWeather
 	newSpinner   = spinner.New
+	isTerminal   = isCharDevice
 )
 
 const usageText = `A terminal weather app
@@ -56,7 +58,16 @@ func execute(args []string, stdout, stderr io.Writer, version string) error {
 	fs.BoolVarP(&showHelp, "help", "h", false, "Show help for skycast")
 	fs.Usage = func() { printUsage(stderr, fs) }
 
-	if err := fs.Parse(args); err != nil {
+	err := fs.Parse(args)
+
+	if !supportsColor(stdout) {
+		stdout = render.StripColor(stdout)
+	}
+	if plain || !supportsColor(stderr) {
+		stderr = render.StripColor(stderr)
+	}
+
+	if err != nil {
 		printError(stderr, err)
 		return err
 	}
@@ -98,6 +109,9 @@ func printUsage(w io.Writer, fs *pflag.FlagSet) {
 
 func run(out io.Writer, city string, forecast bool, units string, plain bool) error {
 	sp := newSpinner()
+	if plain || !isTerminal(os.Stderr) {
+		sp.SetOutput(io.Discard)
+	}
 
 	if city != "" {
 		sp.Start(fmt.Sprintf("Looking up %s...", city))
@@ -140,4 +154,19 @@ func run(out io.Writer, city string, forecast bool, units string, plain bool) er
 
 func printError(w io.Writer, err error) {
 	fmt.Fprintln(w, render.Red("Error: "+err.Error()))
+}
+
+// supportsColor reports whether w is a terminal and NO_COLOR is unset.
+func supportsColor(w io.Writer) bool {
+	return os.Getenv("NO_COLOR") == "" && isTerminal(w)
+}
+
+func isCharDevice(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
