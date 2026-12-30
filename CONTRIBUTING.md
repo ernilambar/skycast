@@ -4,12 +4,20 @@ Thanks for helping improve skycast. Bug reports, feature ideas, and pull request
 
 ## Setup
 
-Requires Go 1.22+. The toolchain pinned in `go.mod` (1.26.1) is downloaded automatically if missing.
+Requires Go 1.26+. The toolchain pinned in `go.mod` (1.26.1) is downloaded automatically if missing.
 
 ```bash
 git clone https://github.com/ernilambar/skycast.git
 cd skycast
 go build ./...
+```
+
+## Running locally
+
+```bash
+go run . Tokyo --forecast
+go run . "New York" --units imperial --plain
+go run .
 ```
 
 ## Before opening a pull request
@@ -41,17 +49,3 @@ CI runs the same checks plus a darwin cross-compile. Keep changes focused — on
 - Tests use the Go standard library only — no new test dependencies.
 - Add an entry to `CHANGELOG.md` under a new version heading for user-visible changes.
 
-## Commits
-
-Plain imperative messages starting with a capitalized verb:
-
-```
-Add hourly precipitation to output
-Fix empty city argument handling
-```
-
-No conventional-commit prefixes (`feat:`, `fix:`, …) and no bodies.
-
-## Releases
-
-Maintainers tag `v*` on `main`; the release workflow builds the darwin binaries and publishes them.

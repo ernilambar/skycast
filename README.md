@@ -72,20 +72,7 @@ skycast London --plain
 
 ## Development
 
-```bash
-go build ./...    # compile all packages
-go test ./...     # run tests
-go vet ./...      # static analysis
-gofmt -l .        # check formatting
-```
-
-### Manual Testing
-
-```bash
-go run . Tokyo --forecast
-go run . "New York" --units imperial --plain
-go run .
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local development, checks, and guidelines.
 
 ## License
 
