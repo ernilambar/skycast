@@ -6,9 +6,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"time"
 )
 
-var httpClient = &http.Client{}
+// requestTimeout bounds each request, including reading the response body.
+const requestTimeout = 10 * time.Second
+
+var httpClient = &http.Client{Timeout: requestTimeout}
 
 // Sentinel errors returned by the weather package. Callers can match them
 // with errors.Is while the wrapped message stays user-friendly.

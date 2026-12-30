@@ -2,6 +2,7 @@
 
 ## X.X.X - YYYY-MM-DD
 - Changed: Replaced Cobra with pflag for CLI parsing
+- Fixed: Requests hanging forever on stalled connections
 
 ## 1.0.5 - 2026-08-28
 - Added: Current precipitation measurement in weather output

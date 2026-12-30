@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
+	"time"
 )
 
 // stubTransport is a mock http.RoundTripper that records every request it
@@ -520,5 +522,47 @@ func TestFetchWeatherReturnsErrorOnMalformedJSON(t *testing.T) {
 	_, err := FetchWeather(0, 0, "metric", false)
 	if !errors.Is(err, ErrWeatherService) {
 		t.Errorf("FetchWeather() error = %v, want %v", err, ErrWeatherService)
+	}
+}
+
+// stallTransport never responds; it only returns once the request is cancelled.
+type stallTransport struct{}
+
+func (stallTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	<-req.Context().Done()
+	return nil, req.Context().Err()
+}
+
+func TestStalledRequestsTimeOut(t *testing.T) {
+	tests := []struct {
+		name    string
+		call    func() error
+		want    error
+		elapsed time.Duration
+	}{
+		{"geocode", func() error { _, err := GeocodeCity("Tokyo"); return err }, ErrGeocodingService, requestTimeout},
+		{"locate by IP tries both providers", func() error { _, err := LocateByIP(); return err }, ErrIPLocationService, 2 * requestTimeout},
+		{"weather", func() error { _, err := FetchWeather(1, 2, "metric", false); return err }, ErrWeatherService, requestTimeout},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// synctest uses a fake clock, so the real timeout elapses instantly.
+			synctest.Test(t, func(t *testing.T) {
+				original := httpClient
+				stalled := *original
+				stalled.Transport = stallTransport{}
+				httpClient = &stalled
+				t.Cleanup(func() { httpClient = original })
+
+				start := time.Now()
+				if err := tt.call(); !errors.Is(err, tt.want) {
+					t.Errorf("error = %v, want %v", err, tt.want)
+				}
+				if got := time.Since(start); got != tt.elapsed {
+					t.Errorf("elapsed = %v, want %v", got, tt.elapsed)
+				}
+			})
+		})
 	}
 }
