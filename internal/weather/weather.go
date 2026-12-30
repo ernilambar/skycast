@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 )
 
@@ -108,7 +109,7 @@ func GeocodeCity(city string) (Location, error) {
 // LocateByIP resolves the caller's location from their IP address, trying
 // each provider in turn until one succeeds.
 func LocateByIP() (Location, error) {
-	providers := []func() (Location, error){locateByIPWhoIs, locateByIPAPI}
+	providers := []func() (Location, error){locateByIPWhoIs, locateByGeoJS}
 
 	var err error
 	for _, provider := range providers {
@@ -158,8 +159,8 @@ func locateByIPWhoIs() (Location, error) {
 	}, nil
 }
 
-func locateByIPAPI() (Location, error) {
-	res, err := httpClient.Get("http://ip-api.com/json/")
+func locateByGeoJS() (Location, error) {
+	res, err := httpClient.Get("https://get.geojs.io/v1/ip/geo.json")
 	if err != nil {
 		return Location{}, ErrIPLocationService
 	}
@@ -169,27 +170,30 @@ func locateByIPAPI() (Location, error) {
 		return Location{}, ErrIPLocationService
 	}
 
+	// GeoJS returns coordinates as strings.
 	var data struct {
-		Status  string  `json:"status"`
-		City    string  `json:"city"`
-		Country string  `json:"country"`
-		Lat     float64 `json:"lat"`
-		Lon     float64 `json:"lon"`
+		City      string `json:"city"`
+		Country   string `json:"country"`
+		Latitude  string `json:"latitude"`
+		Longitude string `json:"longitude"`
 	}
 
 	if err := json.NewDecoder(res.Body).Decode(&data); err != nil {
 		return Location{}, ErrIPLocationService
 	}
 
-	if data.Status != "success" || data.Lat == 0 {
+	latitude, latErr := strconv.ParseFloat(data.Latitude, 64)
+	longitude, lonErr := strconv.ParseFloat(data.Longitude, 64)
+	// Without a city, the coordinates are only the center of the country.
+	if latErr != nil || lonErr != nil || data.City == "" {
 		return Location{}, ErrIPDetection
 	}
 
 	return Location{
 		City:      data.City,
 		Country:   data.Country,
-		Latitude:  data.Lat,
-		Longitude: data.Lon,
+		Latitude:  latitude,
+		Longitude: longitude,
 	}, nil
 }
 

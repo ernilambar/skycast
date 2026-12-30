@@ -169,8 +169,8 @@ func TestLocateByIPReturnsLocationFromIPLookup(t *testing.T) {
 
 func TestLocateByIPFallsBackToSecondProviderWhenPrimaryFails(t *testing.T) {
 	withMockResponsesByHost(t, map[string]*stubTransport{
-		"ipwho.is":   {status: 429},
-		"ip-api.com": {body: `{"status": "success", "city": "Kathmandu", "country": "Nepal", "lat": 27.7172, "lon": 85.324}`},
+		"ipwho.is":     {status: 429},
+		"get.geojs.io": {body: `{"city": "Kathmandu", "country": "Nepal", "latitude": "27.7172", "longitude": "85.324"}`},
 	})
 
 	location, err := LocateByIP()
@@ -186,8 +186,8 @@ func TestLocateByIPFallsBackToSecondProviderWhenPrimaryFails(t *testing.T) {
 
 func TestLocateByIPFallsBackWhenPrimaryReturnsZeroCoordinates(t *testing.T) {
 	withMockResponsesByHost(t, map[string]*stubTransport{
-		"ipwho.is":   {body: `{"success": true, "city": "Nowhere", "latitude": 0, "longitude": 0}`},
-		"ip-api.com": {body: `{"status": "success", "city": "Kathmandu", "country": "Nepal", "lat": 27.7172, "lon": 85.324}`},
+		"ipwho.is":     {body: `{"success": true, "city": "Nowhere", "latitude": 0, "longitude": 0}`},
+		"get.geojs.io": {body: `{"city": "Kathmandu", "country": "Nepal", "latitude": "27.7172", "longitude": "85.324"}`},
 	})
 
 	location, err := LocateByIP()
@@ -450,8 +450,8 @@ func TestLocateByIPReturnsErrorWhenLocationCannotBeDetected(t *testing.T) {
 
 func TestLocateByIPReturnsErrorWhenBothProvidersFail(t *testing.T) {
 	withMockResponsesByHost(t, map[string]*stubTransport{
-		"ipwho.is":   {status: 429},
-		"ip-api.com": {status: 429},
+		"ipwho.is":     {status: 429},
+		"get.geojs.io": {status: 429},
 	})
 
 	_, err := LocateByIP()
@@ -471,8 +471,8 @@ func TestLocateByIPReturnsErrorWhenServiceUnreachable(t *testing.T) {
 
 func TestLocateByIPFallsBackWhenPrimaryReturnsMalformedJSON(t *testing.T) {
 	withMockResponsesByHost(t, map[string]*stubTransport{
-		"ipwho.is":   {body: `{not json`},
-		"ip-api.com": {body: `{"status": "success", "city": "Kathmandu", "country": "Nepal", "lat": 27.7172, "lon": 85.324}`},
+		"ipwho.is":     {body: `{not json`},
+		"get.geojs.io": {body: `{"city": "Kathmandu", "country": "Nepal", "latitude": "27.7172", "longitude": "85.324"}`},
 	})
 
 	location, err := LocateByIP()
@@ -488,8 +488,8 @@ func TestLocateByIPFallsBackWhenPrimaryReturnsMalformedJSON(t *testing.T) {
 
 func TestLocateByIPReturnsErrorWhenBothProvidersReturnMalformedJSON(t *testing.T) {
 	withMockResponsesByHost(t, map[string]*stubTransport{
-		"ipwho.is":   {body: `{not json`},
-		"ip-api.com": {body: `{not json`},
+		"ipwho.is":     {body: `{not json`},
+		"get.geojs.io": {body: `{not json`},
 	})
 
 	_, err := LocateByIP()
@@ -583,6 +583,29 @@ func TestFetchWeatherReturnsErrorOnShortDailyArrays(t *testing.T) {
 
 			if _, err := FetchWeather(1, 2, "metric", true); !errors.Is(err, ErrWeatherService) {
 				t.Errorf("FetchWeather() error = %v, want %v", err, ErrWeatherService)
+			}
+		})
+	}
+}
+
+func TestLocateByIPRejectsImpreciseFallbackLocation(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+	}{
+		{"unknown coordinates", `{"city": "Kathmandu", "latitude": "nil", "longitude": "nil"}`},
+		{"country only", `{"country": "United States", "latitude": "37.751", "longitude": "-97.822"}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			withMockResponsesByHost(t, map[string]*stubTransport{
+				"ipwho.is":     {status: 429},
+				"get.geojs.io": {body: tt.body},
+			})
+
+			if _, err := LocateByIP(); !errors.Is(err, ErrIPDetection) {
+				t.Errorf("LocateByIP() error = %v, want %v", err, ErrIPDetection)
 			}
 		})
 	}

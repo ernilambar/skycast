@@ -2,6 +2,7 @@
 
 ## X.X.X - YYYY-MM-DD
 - Changed: Replaced Cobra with pflag for CLI parsing
+- Changed: Use an encrypted fallback service for IP location
 - Fixed: Requests hanging forever on stalled connections
 - Fixed: Crash when forecast data is incomplete
 - Fixed: Color codes and spinner output appearing in redirected or plain output
