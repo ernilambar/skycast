@@ -14,9 +14,7 @@ A terminal weather app.
 ### Homebrew
 
 ```bash
-brew tap ernilambar/tap
-brew trust ernilambar/tap
-brew install skycast
+brew install ernilambar/tap/skycast
 ```
 
 Prebuilt binaries or from source: see [docs/install.md](docs/install.md).

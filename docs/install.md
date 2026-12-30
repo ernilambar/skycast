@@ -3,9 +3,7 @@
 ## Homebrew
 
 ```bash
-brew tap ernilambar/tap
-brew trust ernilambar/tap
-brew install skycast
+brew install ernilambar/tap/skycast
 ```
 
 Upgrade later with:
