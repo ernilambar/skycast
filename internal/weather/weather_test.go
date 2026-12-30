@@ -566,3 +566,24 @@ func TestStalledRequestsTimeOut(t *testing.T) {
 		})
 	}
 }
+
+func TestFetchWeatherReturnsErrorOnShortDailyArrays(t *testing.T) {
+	tests := []struct {
+		name  string
+		daily string
+	}{
+		{"weather code", `"weather_code":[1],"temperature_2m_max":[20,21],"temperature_2m_min":[10,11]`},
+		{"max temperature", `"weather_code":[1,2],"temperature_2m_max":[20],"temperature_2m_min":[10,11]`},
+		{"min temperature", `"weather_code":[1,2],"temperature_2m_max":[20,21]`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			withMockResponse(t, `{"daily":{"time":["2026-01-01","2026-01-02"],`+tt.daily+`}}`, http.StatusOK)
+
+			if _, err := FetchWeather(1, 2, "metric", true); !errors.Is(err, ErrWeatherService) {
+				t.Errorf("FetchWeather() error = %v, want %v", err, ErrWeatherService)
+			}
+		})
+	}
+}

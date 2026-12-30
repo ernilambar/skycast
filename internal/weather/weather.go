@@ -283,7 +283,14 @@ func FetchWeather(latitude, longitude float64, units string, forecast bool) (Wea
 	}
 
 	if forecast && len(data.Daily.Time) > 0 {
-		result.Daily = make([]DailyForecast, len(data.Daily.Time))
+		days := len(data.Daily.Time)
+		if len(data.Daily.WeatherCode) < days ||
+			len(data.Daily.Temperature2mMax) < days ||
+			len(data.Daily.Temperature2mMin) < days {
+			return Weather{}, ErrWeatherService
+		}
+
+		result.Daily = make([]DailyForecast, days)
 		for i, date := range data.Daily.Time {
 			var precipitation float64
 			if i < len(data.Daily.PrecipitationProbabilityMax) {
