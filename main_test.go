@@ -41,47 +41,60 @@ func preserveWeatherSeams(t *testing.T) {
 	})
 }
 
-func TestNewRootCmdRejectsInvalidUnits(t *testing.T) {
-	cmd := newRootCmd("test")
-
+func TestExecuteRejectsInvalidUnits(t *testing.T) {
 	var out, errOut bytes.Buffer
-	cmd.SetOut(&out)
-	cmd.SetErr(&errOut)
-	cmd.SetArgs([]string{"--units", "kelvin", "Tokyo"})
 
-	err := cmd.Execute()
+	err := execute([]string{"--units", "kelvin", "Tokyo"}, &out, &errOut, "test")
 	if err == nil {
-		t.Fatal("Execute() error = nil, want an invalid units error")
+		t.Fatal("execute() error = nil, want an invalid units error")
 	}
 	if !strings.Contains(err.Error(), "invalid units") {
-		t.Errorf("Execute() error = %v, want it to mention \"invalid units\"", err)
+		t.Errorf("execute() error = %v, want it to mention \"invalid units\"", err)
 	}
 	if !strings.Contains(errOut.String(), "invalid units") {
 		t.Errorf("stderr = %q, want it to report the invalid units error", errOut.String())
 	}
 }
 
-func TestNewRootCmdRejectsTooManyArgs(t *testing.T) {
-	cmd := newRootCmd("test")
-	cmd.SetOut(&bytes.Buffer{})
-	cmd.SetErr(&bytes.Buffer{})
-	cmd.SetArgs([]string{"Tokyo", "Paris"})
+func TestExecuteRejectsTooManyArgs(t *testing.T) {
+	var out, errOut bytes.Buffer
 
-	if err := cmd.Execute(); err == nil {
-		t.Error("Execute() error = nil, want an error for too many arguments")
+	if err := execute([]string{"Tokyo", "Paris"}, &out, &errOut, "test"); err == nil {
+		t.Error("execute() error = nil, want an error for too many arguments")
 	}
 }
 
-func TestNewRootCmdPrintsVersion(t *testing.T) {
-	cmd := newRootCmd("1.2.3")
+func TestExecuteRejectsUnknownFlag(t *testing.T) {
+	var out, errOut bytes.Buffer
 
-	var out bytes.Buffer
-	cmd.SetOut(&out)
-	cmd.SetErr(&out)
-	cmd.SetArgs([]string{"--version"})
+	err := execute([]string{"--bogus"}, &out, &errOut, "test")
+	if err == nil {
+		t.Fatal("execute() error = nil, want an unknown flag error")
+	}
+	if !strings.Contains(errOut.String(), "unknown flag") {
+		t.Errorf("stderr = %q, want it to report the unknown flag", errOut.String())
+	}
+}
 
-	if err := cmd.Execute(); err != nil {
-		t.Fatalf("Execute() error = %v", err)
+func TestExecutePrintsHelpToStdout(t *testing.T) {
+	var out, errOut bytes.Buffer
+
+	if err := execute([]string{"--help"}, &out, &errOut, "test"); err != nil {
+		t.Fatalf("execute() error = %v", err)
+	}
+	if got := out.String(); !strings.Contains(got, "Usage:") || !strings.Contains(got, "-h, --help") {
+		t.Errorf("stdout = %q, want it to contain usage and the help flag", got)
+	}
+	if errOut.Len() != 0 {
+		t.Errorf("stderr = %q, want no output on --help", errOut.String())
+	}
+}
+
+func TestExecutePrintsVersion(t *testing.T) {
+	var out, errOut bytes.Buffer
+
+	if err := execute([]string{"--version"}, &out, &errOut, "1.2.3"); err != nil {
+		t.Fatalf("execute() error = %v", err)
 	}
 	if !strings.Contains(out.String(), "1.2.3") {
 		t.Errorf("output = %q, want it to contain the version", out.String())
@@ -246,7 +259,7 @@ func TestRunReturnsErrorWhenWeatherFetchFails(t *testing.T) {
 	}
 }
 
-func TestNewRootCmdRunsWithValidUnits(t *testing.T) {
+func TestExecuteRunsWithValidUnits(t *testing.T) {
 	stubSpinner(t)
 	preserveWeatherSeams(t)
 
@@ -257,22 +270,17 @@ func TestNewRootCmdRunsWithValidUnits(t *testing.T) {
 		return weather.Weather{Current: sampleCurrentWeather()}, nil
 	}
 
-	cmd := newRootCmd("test")
-
 	var out bytes.Buffer
-	cmd.SetOut(&out)
-	cmd.SetErr(&out)
-	cmd.SetArgs([]string{"--plain", "Tokyo"})
 
-	if err := cmd.Execute(); err != nil {
-		t.Fatalf("Execute() error = %v", err)
+	if err := execute([]string{"--plain", "Tokyo"}, &out, &out, "test"); err != nil {
+		t.Fatalf("execute() error = %v", err)
 	}
 	if got := out.String(); !strings.Contains(got, "Location: Tokyo, Japan") {
 		t.Errorf("output = %q, want it to contain the rendered location", got)
 	}
 }
 
-func TestNewRootCmdDetectsLocationWithoutCity(t *testing.T) {
+func TestExecuteDetectsLocationWithoutCity(t *testing.T) {
 	stubSpinner(t)
 	preserveWeatherSeams(t)
 
@@ -283,15 +291,10 @@ func TestNewRootCmdDetectsLocationWithoutCity(t *testing.T) {
 		return weather.Weather{Current: sampleCurrentWeather()}, nil
 	}
 
-	cmd := newRootCmd("test")
-
 	var out bytes.Buffer
-	cmd.SetOut(&out)
-	cmd.SetErr(&out)
-	cmd.SetArgs([]string{"--plain"})
 
-	if err := cmd.Execute(); err != nil {
-		t.Fatalf("Execute() error = %v", err)
+	if err := execute([]string{"--plain"}, &out, &out, "test"); err != nil {
+		t.Fatalf("execute() error = %v", err)
 	}
 	if got := out.String(); !strings.Contains(got, "Location: Kathmandu, Nepal") {
 		t.Errorf("output = %q, want it to contain the detected location", got)

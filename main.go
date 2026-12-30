@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/ernilambar/skycast/internal/render"
 	"github.com/ernilambar/skycast/internal/spinner"
@@ -24,51 +24,76 @@ var (
 	newSpinner   = spinner.New
 )
 
+const usageText = `A terminal weather app
+
+Usage:
+  skycast [city] [flags]
+
+Flags:
+`
+
 func main() {
-	if err := newRootCmd(version).Execute(); err != nil {
+	if err := execute(os.Args[1:], os.Stdout, os.Stderr, version); err != nil {
 		os.Exit(1)
 	}
 }
 
-func newRootCmd(version string) *cobra.Command {
-	var forecast bool
-	var units string
-	var plain bool
+func execute(args []string, stdout, stderr io.Writer, version string) error {
+	var (
+		forecast bool
+		units    string
+		plain    bool
+		showVer  bool
+		showHelp bool
+	)
 
-	rootCmd := &cobra.Command{
-		Use:           "skycast [city]",
-		Short:         "A terminal weather app",
-		Version:       version,
-		Args:          cobra.MaximumNArgs(1),
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if units != "metric" && units != "imperial" {
-				err := fmt.Errorf(`invalid units "%s": must be "metric" or "imperial"`, units)
-				printError(cmd.ErrOrStderr(), err)
-				return err
-			}
+	fs := pflag.NewFlagSet("skycast", pflag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.BoolVarP(&forecast, "forecast", "f", false, "Show 5-day forecast")
+	fs.StringVarP(&units, "units", "u", "metric", "Temperature units: metric (C) or imperial (F)")
+	fs.BoolVarP(&plain, "plain", "p", false, "Output simple plain text without colors or icons")
+	fs.BoolVarP(&showVer, "version", "v", false, "Print version information")
+	fs.BoolVarP(&showHelp, "help", "h", false, "Show help for skycast")
+	fs.Usage = func() { printUsage(stderr, fs) }
 
-			var city string
-			if len(args) > 0 {
-				city = args[0]
-			}
-
-			if err := run(cmd.OutOrStdout(), city, forecast, units, plain); err != nil {
-				printError(cmd.ErrOrStderr(), err)
-				return err
-			}
-
-			return nil
-		},
+	if err := fs.Parse(args); err != nil {
+		printError(stderr, err)
+		return err
 	}
 
-	rootCmd.Flags().BoolVarP(&forecast, "forecast", "f", false, "Show 5-day forecast")
-	rootCmd.Flags().StringVarP(&units, "units", "u", "metric", "Temperature units: metric (C) or imperial (F)")
-	rootCmd.Flags().BoolVarP(&plain, "plain", "p", false, "Output simple plain text without colors or icons")
-	rootCmd.SetVersionTemplate("{{.Version}}\n")
+	if showHelp {
+		printUsage(stdout, fs)
+		return nil
+	}
 
-	return rootCmd
+	if showVer {
+		fmt.Fprintln(stdout, version)
+		return nil
+	}
+
+	if fs.NArg() > 1 {
+		err := fmt.Errorf("accepts at most 1 arg(s), received %d", fs.NArg())
+		printError(stderr, err)
+		return err
+	}
+
+	if units != "metric" && units != "imperial" {
+		err := fmt.Errorf(`invalid units "%s": must be "metric" or "imperial"`, units)
+		printError(stderr, err)
+		return err
+	}
+
+	if err := run(stdout, fs.Arg(0), forecast, units, plain); err != nil {
+		printError(stderr, err)
+		return err
+	}
+
+	return nil
+}
+
+func printUsage(w io.Writer, fs *pflag.FlagSet) {
+	fmt.Fprint(w, usageText)
+	fmt.Fprint(w, fs.FlagUsages())
 }
 
 func run(out io.Writer, city string, forecast bool, units string, plain bool) error {

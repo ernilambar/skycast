@@ -1,6 +1,6 @@
 # skycast
 
-Terminal weather CLI written in Go using Cobra. Fetches weather data from Open-Meteo API with IP-based geolocation fallback.
+Terminal weather CLI written in Go using pflag. Fetches weather data from Open-Meteo API with IP-based geolocation fallback.
 
 ## Setup
 
