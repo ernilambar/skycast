@@ -1,6 +1,6 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 1.1.0 - 2026-12-30
 - Changed: Replaced Cobra with pflag for CLI parsing
 - Changed: Use an encrypted fallback service for IP location
 - Fixed: Requests hanging forever on stalled connections
