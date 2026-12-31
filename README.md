@@ -2,10 +2,10 @@
 
 A terminal weather app.
 
-[![Latest release](https://img.shields.io/github/v/release/ernilambar/skycast?style=flat&logo=github&label=release&color=007ec6)](https://github.com/ernilambar/skycast/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/ernilambar/skycast/ci.yml?branch=main&style=flat&logo=github&label=CI)](https://github.com/ernilambar/skycast/actions/workflows/ci.yml)
-[![macOS Apple Silicon and Intel](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-007ec6?style=flat&logo=apple)](#install)
-[![License](https://img.shields.io/github/license/ernilambar/skycast?style=flat&label=License&color=007ec6)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/skycast?label=release&color=blue)](https://github.com/ernilambar/skycast/releases/latest)
+[![CI status](https://img.shields.io/github/actions/workflow/status/ernilambar/skycast/ci.yml?branch=main&label=CI)](https://github.com/ernilambar/skycast/actions/workflows/ci.yml)
+[![Supported platforms](https://img.shields.io/badge/platform-macOS-blue?logo=apple)](docs/install.md)
+[![License](https://img.shields.io/github/license/ernilambar/skycast?label=license&color=blue)](LICENSE)
 
 [Install](#install) · [Usage](#usage) · [Examples](#examples)
 
