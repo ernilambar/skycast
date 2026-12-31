@@ -47,8 +47,8 @@ gofmt -l .                  # check formatting (must return no output)
 `CHANGELOG.md` is managed with [`flatlog`](https://github.com/ernilambar/flatlog) — never hand-edit its structure.
 
 ```bash
-npx @nilambar/flatlog bullet "Added: summary of the user-visible change"
-npx @nilambar/flatlog validate
+npx @nilambar/flatlog@3.3.0 bullet "Added: summary of the user-visible change"
+npx @nilambar/flatlog@3.3.0 validate
 ```
 
 Validation must pass with no errors before a task is complete. Rules: title `# Changelog`, newest-first SemVer headers (`## X.Y.Z - YYYY-MM-DD`), an optional topmost `## X.X.X - YYYY-MM-DD` unreleased block, and flat bullets starting with `Added:`, `Changed:` or `Fixed:` in that order. Bullet text after the prefix must start with a capital letter.
