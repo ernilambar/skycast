@@ -34,11 +34,11 @@ CI runs the same checks plus a darwin cross-compile. Keep changes focused — on
 
 ## Project layout
 
-| Path | Responsibility |
-| --- | --- |
-| `main.go` | Orchestration: resolve location → fetch weather → render |
-| `internal/weather` | HTTP calls and plain structs; no formatting |
-| `internal/render` | All presentation: ANSI colors, icons, layout |
+| Path               | Responsibility                                           |
+| ------------------ | -------------------------------------------------------- |
+| `main.go`          | Orchestration: resolve location → fetch weather → render |
+| `internal/weather` | HTTP calls and plain structs; no formatting              |
+| `internal/render`  | All presentation: ANSI colors, icons, layout             |
 
 ## Guidelines
 
@@ -47,4 +47,3 @@ CI runs the same checks plus a darwin cross-compile. Keep changes focused — on
 - Add tests for behavior changes. Use the existing `stubTransport` helpers (`withMockResponse`, `withMockError`, `withMockResponsesByHost`); never make real network calls.
 - Tests use the Go standard library only — no new test dependencies.
 - Add an entry to `CHANGELOG.md` under a new version heading for user-visible changes.
-

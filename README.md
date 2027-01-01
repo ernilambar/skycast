@@ -25,14 +25,14 @@ Prebuilt binaries or from source: see [docs/install.md](docs/install.md).
 skycast [city] [flags]
 ```
 
-| Option | Description |
-| --- | --- |
-| `[city]` | City name to fetch weather for (defaults to IP location) |
-| `-f, --forecast` | Show 5-day forecast |
+| Option               | Description                                                          |
+| -------------------- | -------------------------------------------------------------------- |
+| `[city]`             | City name to fetch weather for (defaults to IP location)             |
+| `-f, --forecast`     | Show 5-day forecast                                                  |
 | `-u, --units <type>` | Temperature units: `metric` (C) or `imperial` (F). Default: `metric` |
-| `-p, --plain` | Output simple plain text without colors or icons |
-| `-h, --help` | Show help for skycast |
-| `-v, --version` | Print version information |
+| `-p, --plain`        | Output simple plain text without colors or icons                     |
+| `-h, --help`         | Show help for skycast                                                |
+| `-v, --version`      | Print version information                                            |
 
 ### Examples
 
